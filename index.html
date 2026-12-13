@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
+  <title>Manajemen Operasi TP1 — 2026</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-5NLHjHd_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-WLyUv78c.css">
+</head>
+<body class="bg-[#eef2f1] text-slate-800 antialiased">
+  <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
+    <div class="text-center">
+      <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#cfdcd9] border-t-[#2d5a57]"></div>
+      <p id="appLoadingText" class="mt-3 text-xs font-semibold text-[#3e5c5a]">Memuat data operasional…</p>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-xl"></div>
+
+  <!-- Top Executive Header (Slate-Teal KPI Tracker Theme) -->
+  <header class="sticky top-0 z-30 border-b border-[#cfdcd9] bg-white shadow-sm">
+    <div class="bg-[#3e5c5a] text-white">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25">
+            <i data-lucide="compass" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm font-extrabold uppercase tracking-wide text-white sm:text-base">MANAJEMEN OPERASI TP1</h1>
+              <span class="hidden rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-100 ring-1 ring-white/20 sm:inline-block">Manager Operasi</span>
+            </div>
+            <p class="text-[11px] text-teal-100/90">PT IPC Terminal Petikemas • Periode Aktif: <span id="activePeriodLabel" class="font-bold text-white">Memuat…</span></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 rounded-xl bg-white/10 p-1 ring-1 ring-white/15">
+            <button id="btnOpenMasterTarget" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-[#2d5a57] shadow-sm hover:bg-white transition">
+              <i data-lucide="database" class="h-3.5 w-3.5"></i>
+              Data Master
+            </button>
+            <label for="excelUpload" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3533] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#162826] transition">
+              <i data-lucide="file-up" class="h-3.5 w-3.5"></i>
+              Upload Excel
+              <input id="excelUpload" type="file" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" />
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5 rounded-xl bg-white/10 p-1 ring-1 ring-white/15">
+            <button id="btnDownloadExcel" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-500 transition">
+              <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5"></i>
+              Excel Rapi
+            </button>
+            <button id="btnDownloadPdf" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-rose-700 shadow-sm hover:bg-white transition">
+              <i data-lucide="file-text" class="h-3.5 w-3.5"></i>
+              PDF Presentasi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs & Scope Filter Bar -->
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 bg-white px-4 sm:px-6">
+      <nav class="flex gap-1 overflow-x-auto">
+        <button type="button" data-tab="overview" class="tab-btn whitespace-nowrap border-b-2 border-[#2d5a57] px-3.5 py-2.5 text-xs font-semibold text-[#2d5a57] sm:text-sm">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i> Ringkasan & Keputusan</span>
+        </button>
+        <button type="button" data-tab="monthly" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 sm:text-sm">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-range" class="h-3.5 w-3.5"></i> Rekap Bulanan<span id="tabMonthCount" class="hidden"></span></span>
+        </button>
+        <button type="button" data-tab="vessels" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 sm:text-sm">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="ship" class="h-3.5 w-3.5"></i> <span>List Kapal (<span id="tabVesselCount">-</span>)</span></span>
+        </button>
+        <button type="button" data-tab="lines" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 sm:text-sm">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i> Shipping Line & Yard</span>
+        </button>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-2 py-1.5">
+        <div class="flex items-center gap-1.5 rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] px-2.5 py-1 text-xs">
+          <i data-lucide="calendar" class="h-3.5 w-3.5 text-[#2d5a57]"></i>
+          <select id="monthSelector" class="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer"></select>
+        </div>
+        <div class="flex items-center gap-1.5 rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] px-2.5 py-1 text-xs">
+          <i data-lucide="building-2" class="h-3.5 w-3.5 text-[#2d5a57]"></i>
+          <select id="terminalSelector" class="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="ALL">Semua Terminal / Zona</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+    <!-- TAB 1: OVERVIEW & DECISION SUPPORT (KPI TRACKER BENTO LAYOUT) -->
+    <section id="tab-overview" class="space-y-4">
+      <!-- Top 2-Column Bento: Throughput & Pangsa | Produktivitas & Efisiensi SLA -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <!-- Panel 1: Throughput & Pangsa Operator -->
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="flex items-center justify-between bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Throughput &amp; Market</span>
+            <span id="ovThroughputBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
+          </div>
+          <div class="p-3.5 space-y-3">
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+                <div id="ovTeus" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
+                <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Total TEUs</div>
+                <div id="ovTeusDelta" class="mt-0.5 text-[9.5px] font-bold"></div>
+              </div>
+              <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+                <div id="ovBox" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
+                <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Total Box</div>
+                <div id="ovBoxRatio" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+              </div>
+              <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+                <div id="ovKapal" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
+                <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Total Kapal</div>
+                <div id="ovRkapNote" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
+              <div class="sm:col-span-7">
+                <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren Throughput Bulanan (TEUs &amp; Box)</div>
+                <div class="relative h-48"><canvas id="chartOvThroughput"></canvas></div>
+              </div>
+              <div class="sm:col-span-5">
+                <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Pangsa Top Shipping Line</div>
+                <div class="relative h-48"><canvas id="chartOvDonut"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Produktivitas & Efisiensi SLA -->
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="flex items-center justify-between bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Produktifitas</span>
+            <span id="ovSlaStatusBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
+          </div>
+          <div class="p-3.5 space-y-3">
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+                <div id="ovBsh" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
+                <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">BSH BT (Box/Hr)</div>
+                <div id="ovBshSub" class="mt-0.5 text-[9.5px] font-bold"></div>
+              </div>
+              <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+                <div id="ovEtBt" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
+                <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">ET / BT (%)</div>
+                <div id="ovEtBtSub" class="mt-0.5 text-[9.5px] font-bold"></div>
+              </div>
+              <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+                <div id="ovBch" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
+                <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">BCH ET (Box/Hr)</div>
+                <div id="ovBchSub" class="mt-0.5 text-[9.5px] font-bold"></div>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              <div>
+                <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren Produktivitas Bulanan (BSH BT, BCH ET &amp; ET/BT)</div>
+                <div class="relative h-28"><canvas id="chartOvSlaTrend"></canvas></div>
+              </div>
+              <div>
+                <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">SLA per Bulan (%)</div>
+                <div class="relative h-20"><canvas id="chartOvSlaBar"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Band 3: Performa Operasional & Terminal (5 Mint-Mist KPI Tiles + Dual Charts) -->
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Performa Operasional &amp; Terminal</span>
+          <button id="btnExportTerminalExcel" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500">
+            <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5"></i> Download Excel
+          </button>
+        </div>
+        <div class="p-3.5 space-y-3">
+          <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+              <div id="ovPassPct" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+              <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Lolos 3 SLA</div>
+              <div id="ovPassSub" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+            </div>
+            <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+              <div id="ovNot" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+              <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Avg NOT (Jam)</div>
+              <div id="ovNotSub" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+            </div>
+            <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+              <div id="ovYor" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+              <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">YOR (%)</div>
+              <div id="ovYorSub" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+            </div>
+            <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+              <div id="ovBor" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+              <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">BOR (%)</div>
+              <div id="ovBorSub" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
+              <div id="ovCrane" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+              <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Cransity</div>
+              <div id="ovCraneSub" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div>
+              <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Perbandingan BSH BT &amp; BCH ET Antar Terminal</div>
+              <div class="relative h-40"><canvas id="chartOvTerminal"></canvas></div>
+            </div>
+            <div>
+              <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren Efisiensi Waktu Tambat ET/BT (%)</div>
+              <div class="relative h-40"><canvas id="chartOvEtBtArea"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Band 4: Kontribusi Shipping Line (Full-Width Horizontal Bar + Show/Hide Table) -->
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider">Kontribusi Shipping Line (Tertinggi ke Terkecil)</span>
+            <span id="shippingLineCountBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
+          </div>
+          <button id="btnToggleLineTable" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#2d5a57] transition hover:bg-white">
+            <i data-lucide="table" class="h-3.5 w-3.5"></i>
+            <span id="toggleLineTableText">Tampilkan Detail Tabel</span>
+          </button>
+        </div>
+        <div class="p-4 space-y-4">
+          <div id="chartLineHorizWrap" class="relative w-full min-h-[240px]">
+            <canvas id="chartLineHoriz"></canvas>
+          </div>
+          <div id="lineLegendWrap" class="hidden overflow-x-auto rounded-xl border border-[#cfdcd9]">
+            <table class="w-full border-collapse text-left text-xs tabular-nums">
+              <thead>
+                <tr class="border-b border-[#cfdcd9] bg-[#dce7e5]/70 text-[10px] font-semibold uppercase tracking-wider text-[#3a5755]">
+                  <th class="px-3 py-2">Shipping Line</th>
+                  <th class="px-3 py-2 text-right">Kapal</th>
+                  <th class="px-3 py-2 text-right">Box</th>
+                  <th class="px-3 py-2 text-right">TEUs</th>
+                  <th class="px-3 py-2 text-right">Pangsa</th>
+                </tr>
+              </thead>
+              <tbody id="linePieLegend" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Band 5: Papan Informasi Gabungan POL & POD -->
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider">Papan Informasi POL &amp; POD per Shipping Line</span>
+            <span class="ml-2 hidden text-[10.5px] text-teal-100 sm:inline">Diurutkan dari total volume terbanyak</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterRouteLine" class="rounded-lg bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-none">
+              <option value="ALL">Semua Shipping Line</option>
+            </select>
+            <button id="btnExportRouteExcel" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500">
+              <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5"></i> Ekstrak Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3.5">
+          <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white">
+            <div class="max-h-[260px] overflow-y-auto">
+              <table class="w-full border-collapse text-left text-xs tabular-nums">
+                <thead class="sticky top-0 z-10 bg-[#dce7e5] shadow-[0_1px_0_0_rgba(207,220,217,1)]">
+                  <tr class="text-[10px] font-bold uppercase tracking-wider text-[#2d5a57]">
+                    <th class="px-2.5 py-2 text-center w-10">Rank</th>
+                    <th class="px-3 py-2">Shipping Line</th>
+                    <th class="px-3 py-2">Rute (POL → POD)</th>
+                    <th class="px-2 py-2 text-center">Kapal</th>
+                    <th class="px-3 py-2 text-right whitespace-nowrap">Bongkar (POL)</th>
+                    <th class="px-3 py-2 text-right whitespace-nowrap">Muat (POD)</th>
+                    <th class="px-3 py-2 text-right whitespace-nowrap">Total (POL + POD)</th>
+                  </tr>
+                </thead>
+                <tbody id="combinedRouteBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Disembunyikan sementara -->
+          <div id="topPolPodWrap" class="hidden mt-3 space-y-2.5">
+            <div><span id="polTotalBadge"></span><div id="topPolList"></div></div>
+            <div><span id="podTotalBadge"></span><div id="topPodList"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Band 6: Insight Evaluasi & Rekomendasi Keputusan -->
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Insight Evaluasi &amp; Rekomendasi Keputusan</span>
+          <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-50 tabular-nums">Lolos 3 SLA: <strong id="slaComplianceSummary">-</strong></span>
+        </div>
+        <div class="p-4">
+          <div id="decisionList" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REKAP & TREN BULANAN -->
+    <section id="tab-monthly" class="hidden space-y-4">
+      <!-- 4 Mint-Mist Summary Strip -->
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Ringkasan Akumulasi <span id="monthlyCountLabel">-</span> Bulan</span>
+          <span id="monthlyTermBadge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-teal-50">Semua Terminal</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 p-3.5 sm:grid-cols-4">
+          <div class="rounded-lg bg-[#dce7e5] px-3 py-2.5 text-center">
+            <div id="mSumTeus" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+            <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Akumulasi TEUs</div>
+          </div>
+          <div class="rounded-lg bg-[#dce7e5] px-3 py-2.5 text-center">
+            <div id="mSumBox" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+            <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Akumulasi Box</div>
+          </div>
+          <div class="rounded-lg bg-[#dce7e5] px-3 py-2.5 text-center">
+            <div id="mAvgBsh" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+            <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Rata-rata BSH BT</div>
+          </div>
+          <div class="rounded-lg bg-[#dce7e5] px-3 py-2.5 text-center">
+            <div id="mAvgSla" class="text-lg font-extrabold text-slate-900 tabular-nums sm:text-xl">-</div>
+            <div class="mt-0.5 text-[10.5px] font-semibold text-[#3a5755]">Rata-rata Lolos 3 SLA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Tren Bulanan Produktivitas (BSH BT, BCH ET, ET/BT)</span>
+          </div>
+          <div class="p-4">
+            <p class="text-[11px] text-slate-500">Perbandingan capaian SLA operasional antar bulan</p>
+            <div class="relative mt-2 h-64">
+              <canvas id="chartMonthlySla"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Tren Throughput (TEUs) vs Target RKAP Bulanan</span>
+          </div>
+          <div class="p-4">
+            <p class="text-[11px] text-slate-500">Realisasi TEUs dibandingkan target RKAP per bulan</p>
+            <div class="relative mt-2 h-64">
+              <canvas id="chartMonthlyVol"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Tabel Rekapitulasi Kinerja Per Bulan</span>
+          <span class="text-[10.5px] text-teal-100">Klik baris bulan untuk membuka detail evaluasi bulan tersebut</span>
+        </div>
+        <div class="p-3.5 overflow-x-auto">
+          <table class="w-full border-collapse text-left text-xs tabular-nums">
+            <thead>
+              <tr class="border-b border-[#cfdcd9] bg-[#dce7e5] text-[10.5px] font-bold uppercase tracking-wider text-[#2d5a57]">
+                <th class="px-3 py-2.5">Bulan</th>
+                <th class="px-3 py-2.5 text-right">Kapal</th>
+                <th class="px-3 py-2.5 text-right">Total Box</th>
+                <th class="px-3 py-2.5 text-right">Total TEUs</th>
+                <th class="px-3 py-2.5 text-right">RKAP %</th>
+                <th class="px-3 py-2.5 text-right">Avg BSH BT</th>
+                <th class="px-3 py-2.5 text-right">Avg BCH ET</th>
+                <th class="px-3 py-2.5 text-right">Avg ET/BT</th>
+                <th class="px-3 py-2.5 text-right">BOR %</th>
+                <th class="px-3 py-2.5 text-right">YOR %</th>
+                <th class="px-3 py-2.5 text-right">TRT Rec/Del</th>
+                <th class="px-3 py-2.5 text-right">Lolos 3 SLA</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIST KINERJA PER KAPAL -->
+    <section id="tab-vessels" class="hidden space-y-4">
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Daftar Kinerja &amp; Evaluasi SLA Per Kapal</span>
+          <span class="text-[10.5px] text-teal-100">Klik baris kapal untuk melihat rincian waktu tambat &amp; produktivitas</span>
+        </div>
+        <div class="p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#4a6b69]"></i>
+                <input id="searchVessel" type="text" placeholder="Cari kapal / voyage..." class="rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] py-2 pl-9 pr-3 text-xs focus:border-[#2d5a57] focus:bg-white focus:outline-none" />
+              </div>
+              <select id="filterLine" class="rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#2d5a57] focus:outline-none">
+                <option value="ALL">Semua Shipping Line</option>
+              </select>
+              <select id="filterSla" class="rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#2d5a57] focus:outline-none">
+                <option value="ALL">Semua Status SLA</option>
+                <option value="PASS">Lolos Semua SLA</option>
+                <option value="FAIL_BSH">Gagal BSH BT</option>
+                <option value="FAIL_BCH">Gagal BCH ET</option>
+                <option value="FAIL_ETBT">Gagal ET/BT</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span>Urutkan:</span>
+              <select id="sortVessel" class="rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-[#2d5a57] focus:outline-none">
+                <option value="no">Urutan Kedatangan</option>
+                <option value="bsh_desc">BSH BT Tertinggi</option>
+                <option value="bsh_asc">BSH BT Terendah</option>
+                <option value="bch_asc">BCH ET Terendah</option>
+                <option value="box_desc">Total Box Terbanyak</option>
+                <option value="not_desc">NOT Terbesar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 overflow-x-auto rounded-xl border border-[#cfdcd9]">
+            <table class="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[#cfdcd9] bg-[#dce7e5] text-[10.5px] font-bold uppercase tracking-wider text-[#2d5a57]">
+                  <th class="px-3 py-2.5">No</th>
+                  <th class="px-3 py-2.5">Kapal &amp; Voyage</th>
+                  <th class="px-3 py-2.5">Shipping Line</th>
+                  <th class="px-3 py-2.5 text-right">BT (Jam)</th>
+                  <th class="px-3 py-2.5 text-right">ET (Jam)</th>
+                  <th class="px-3 py-2.5 text-right">NOT (Jam)</th>
+                  <th class="px-3 py-2.5 text-right">ET/BT</th>
+                  <th class="px-3 py-2.5 text-right">Box / TEUs</th>
+                  <th class="px-3 py-2.5 text-right">BCH ET</th>
+                  <th class="px-3 py-2.5 text-right">BSH BT</th>
+                  <th class="px-3 py-2.5 text-right">Cransity</th>
+                  <th class="px-3 py-2.5">Status SLA</th>
+                </tr>
+              </thead>
+              <tbody id="vesselTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EVALUASI SHIPPING LINE & YARD -->
+    <section id="tab-lines" class="hidden space-y-4">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Perbandingan Kinerja per Shipping Line</span>
+          </div>
+          <div class="p-4">
+            <p class="text-[11px] text-slate-500">Rata-rata BSH BT dan BCH ET berdasarkan operator pelayaran</p>
+            <div class="relative mt-2 h-64">
+              <canvas id="chartLines"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Tren Harian YOR (Yard Occupancy Ratio)</span>
+          </div>
+          <div class="p-4">
+            <p class="text-[11px] text-slate-500">Batas Aman Operasional YOR 65%</p>
+            <div class="relative mt-2 h-64">
+              <canvas id="chartYor"></canvas>
+              <div id="chartYorEmpty" class="absolute inset-0 hidden items-center justify-center rounded-lg bg-slate-50 text-center text-xs text-slate-400">Data YOR harian belum tersedia untuk periode ini.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Rekapitulasi Kinerja per Shipping Line</span>
+        </div>
+        <div class="p-3.5 overflow-x-auto">
+          <table class="w-full border-collapse text-left text-xs tabular-nums">
+            <thead>
+              <tr class="border-b border-[#cfdcd9] bg-[#dce7e5] text-[10.5px] font-bold uppercase tracking-wider text-[#2d5a57]">
+                <th class="px-3 py-2.5">Shipping Line</th>
+                <th class="px-3 py-2.5 text-right">Jml Kapal</th>
+                <th class="px-3 py-2.5 text-right">Total Box</th>
+                <th class="px-3 py-2.5 text-right">Pangsa %</th>
+                <th class="px-3 py-2.5 text-right">Total TEUs</th>
+                <th class="px-3 py-2.5 text-right">Avg BT (Jam)</th>
+                <th class="px-3 py-2.5 text-right">Avg ET/BT</th>
+                <th class="px-3 py-2.5 text-right">Avg BCH ET</th>
+                <th class="px-3 py-2.5 text-right">Avg BSH BT</th>
+              </tr>
+            </thead>
+            <tbody id="lineSummaryBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Data Master (KPI Target + Singkatan POL/POD) -->
+  <div id="masterTargetModal" role="dialog" aria-modal="true" aria-labelledby="masterTargetTitle" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+            <i data-lucide="database" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h3 id="masterTargetTitle" class="text-sm font-bold text-slate-900">Data Master Operasional</h3>
+            <p class="text-[11px] text-slate-500">Kelola standar Target KPI SLA dan kamus singkatan kode pelabuhan (POL / POD).</p>
+          </div>
+        </div>
+        <button id="btnCloseMasterModal" type="button" aria-label="Tutup" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Sub-tabs -->
+      <div class="mt-3 flex flex-wrap gap-2 border-b border-slate-100 pb-2 text-xs">
+        <button type="button" data-mtab="kpi" class="mtab-btn rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-700">Target KPI SLA</button>
+        <button type="button" data-mtab="ports" class="mtab-btn rounded-lg px-3 py-1.5 font-semibold text-slate-500 hover:bg-slate-100">Master Pelabuhan (POL / POD)</button>
+        <button type="button" data-mtab="terminals" class="mtab-btn rounded-lg px-3 py-1.5 font-semibold text-slate-500 hover:bg-slate-100">Master Terminal / Zona</button>
+      </div>
+
+      <!-- Tab KPI -->
+      <form id="masterTargetForm" class="mt-4 space-y-3 text-xs">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label class="font-semibold text-slate-700">Target BSH BT</label>
+            <input id="inputTargetBsh" type="number" step="0.1" min="1" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">Target BCH ET</label>
+            <input id="inputTargetBch" type="number" step="0.1" min="1" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">Target ET / BT (%)</label>
+            <input id="inputTargetEtBt" type="number" step="0.1" min="1" max="100" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold tabular-nums focus:border-blue-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnResetSla" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-600 hover:bg-slate-50">Reset Default (22 / 21 / 71%)</button>
+          <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 transition">Simpan Target KPI</button>
+        </div>
+      </form>
+
+      <!-- Tab Master Ports -->
+      <div id="masterPortsPane" class="mt-4 hidden space-y-3 text-xs">
+        <form id="addPortForm" class="flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
+          <div class="w-28">
+            <label class="font-semibold text-slate-600">Kode (5 Huruf)</label>
+            <input id="newPortCode" type="text" required placeholder="IDPNK" maxlength="8" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold uppercase focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div class="flex-1 min-w-[160px]">
+            <label class="font-semibold text-slate-600">Nama Pelabuhan / Kota</label>
+            <input id="newPortName" type="text" required placeholder="Pontianak" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-blue-600 focus:outline-none" />
+          </div>
+          <button type="submit" class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-slate-800 transition">Tambah / Update</button>
+        </form>
+        <div class="max-h-60 overflow-y-auto rounded-xl border border-slate-200">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead class="sticky top-0 bg-slate-50">
+              <tr class="border-b border-slate-200 text-[10px] font-semibold uppercase text-slate-500">
+                <th class="px-3 py-2">Kode</th>
+                <th class="px-3 py-2">Nama Pelabuhan</th>
+                <th class="px-3 py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="masterPortsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab Master Terminal / Zona -->
+      <div id="masterTerminalsPane" class="mt-4 hidden space-y-3 text-xs">
+        <p class="text-[11px] text-slate-500">Pemetaan kode Zona dari Excel konsolidasi (misal Zona 1/2/3) ke nama Terminal operasional seperti Terminal 009, ADP, atau DHU.</p>
+        <form id="addTerminalForm" class="flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
+          <div class="w-28">
+            <label class="font-semibold text-slate-600">Kode Zona</label>
+            <input id="newTermCode" type="text" required placeholder="2" maxlength="16" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold uppercase focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div class="flex-1 min-w-[160px]">
+            <label class="font-semibold text-slate-600">Nama Terminal</label>
+            <input id="newTermName" type="text" required placeholder="Terminal ADP" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-blue-600 focus:outline-none" />
+          </div>
+          <button type="submit" class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-slate-800 transition">Simpan Mapping</button>
+        </form>
+        <div class="max-h-52 overflow-y-auto rounded-xl border border-slate-200">
+          <table class="w-full border-collapse text-left text-xs">
+            <thead class="sticky top-0 bg-slate-50">
+              <tr class="border-b border-slate-200 text-[10px] font-semibold uppercase text-slate-500">
+                <th class="px-3 py-2">Kode Zona</th>
+                <th class="px-3 py-2">Nama Terminal</th>
+                <th class="px-3 py-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="masterTerminalsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+        <span>Sumber data: <strong id="dataSourceLabel" class="text-slate-700">-</strong></span>
+        <button type="button" id="btnResetUploads" class="rounded-lg border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50">Hapus Data Unggahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Kapal -->
+  <div id="vesselModal" role="dialog" aria-modal="true" aria-labelledby="mVesselTitle" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span id="mServiceBadge" class="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">Domestik</span>
+          <h3 id="mVesselTitle" class="mt-1 text-lg font-bold text-slate-900">-</h3>
+          <p id="mVesselSub" class="text-xs text-slate-500">-</p>
+        </div>
+        <button id="btnCloseModal" type="button" aria-label="Tutup" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="mBody" class="mt-4 space-y-5 text-xs"></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+</body>
+</html>
