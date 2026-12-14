@@ -6,8 +6,8 @@
   <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
   <title>Manajemen Operasi TP1 — 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-DHwWJ7E-.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-DoDxbG9K.css">
+  <script type="module" crossorigin src="./index-52-sRSHw.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-XMIumBv7.css">
 </head>
 <body class="bg-[#eef2f1] text-slate-800 antialiased">
   <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
@@ -37,6 +37,10 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1.5 rounded-xl bg-white/10 p-1 ring-1 ring-white/15">
+            <button id="btnOpenRekap" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-2.5 py-1.5 text-xs font-bold text-[#1e3533] shadow-sm hover:bg-amber-300 transition">
+              <i data-lucide="clipboard-list" class="h-3.5 w-3.5"></i>
+              Rekap Performa
+            </button>
             <button id="btnOpenMasterTarget" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-[#2d5a57] shadow-sm hover:bg-white transition">
               <i data-lucide="database" class="h-3.5 w-3.5"></i>
               Data Master
@@ -516,6 +520,35 @@
   </main>
 
   <!-- Modal Data Master (KPI Target + Singkatan POL/POD) -->
+
+  <!-- Rekap Performa KPI per Zona -->
+  <div id="rekapModal" role="dialog" aria-modal="true" aria-labelledby="rekapTitle" class="modal fixed inset-0 z-50 hidden items-stretch justify-center bg-slate-900/50 p-2 sm:p-4 backdrop-blur-sm">
+    <div class="flex w-full max-w-[1500px] flex-col overflow-hidden rounded-2xl bg-[#f3f6f8] shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <div>
+          <h3 id="rekapTitle" class="text-sm font-extrabold uppercase tracking-wide text-slate-900">Rekap Performa KPI per Zona</h3>
+          <p class="text-[11px] text-slate-500"><span class="font-semibold text-emerald-700">Hijau</span> = memenuhi KPI · <span class="font-semibold text-rose-600">Merah</span> = belum · <sup>•</sup> = dihitung otomatis dari data kapal (BCH, BSH, ET/BT)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="rekapSaveState" class="text-[11px] font-semibold text-slate-400"></span>
+          <label class="text-[11px] font-semibold text-slate-600" for="rekapYear">Tahun</label>
+          <select id="rekapYear" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold"></select>
+          <button id="rekapEditBtn" type="button" class="rounded-lg bg-[#2d5a57] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1e3533]">Edit / Isi Data</button>
+          <button id="rekapExportBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">
+            <i data-lucide="file-spreadsheet" class="h-3.5 w-3.5"></i> Ekspor Excel
+          </button>
+          <button type="button" data-close="rekapModal" aria-label="Tutup" class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="h-4 w-4"></i></button>
+        </div>
+      </div>
+      <div id="rekapEditHint" class="hidden border-b border-amber-200 bg-amber-50 px-4 py-2 text-[11px] text-amber-900">
+        Mode edit: ketik angka di sel (koma atau titik sebagai desimal), kosongkan untuk kembali ke nilai otomatis. Sel kuning = angka manual. <strong>Kolom KPI bisa diubah kapan saja</strong> dan berlaku per tahun: tahun baru otomatis memakai KPI tahun sebelumnya (kotak hijau = KPI yang diset khusus tahun ini). Gunakan <strong>Tempel dari Excel</strong> untuk mengisi satu zona sekaligus. Perubahan tersimpan otomatis.
+      </div>
+      <div id="rekapScroll" class="flex-1 overflow-y-auto p-3 sm:p-4">
+        <div id="rekapBody" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="masterTargetModal" role="dialog" aria-modal="true" aria-labelledby="masterTargetTitle" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
     <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
       <div class="flex items-start justify-between border-b border-slate-100 pb-3">
