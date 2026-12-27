@@ -6,8 +6,8 @@
   <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
   <title>Manajemen Operasi TP1 — 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-DPua9VQI.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-DKE6e4SC.css">
+  <script type="module" crossorigin src="./index-CtghnwNa.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-DoybyDkC.css">
 </head>
 <body class="bg-[#eef2f1] text-slate-800 antialiased">
   <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
@@ -107,12 +107,12 @@
       <!-- Top 2-Column Bento: Throughput & Pangsa | Produktivitas & Efisiensi SLA -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <!-- Panel 1: Throughput & Pangsa Operator -->
-        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+        <div class="flex flex-col overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
           <div class="flex items-center justify-between bg-[#4a6b69] px-4 py-2 text-white">
             <span class="text-xs font-bold uppercase tracking-wider">Throughput &amp; Market</span>
             <span id="ovThroughputBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
           </div>
-          <div class="p-3.5 space-y-3">
+          <div class="flex flex-1 flex-col gap-3 p-3.5">
             <div class="grid grid-cols-3 gap-2.5">
               <div class="rounded-lg bg-[#dce7e5] px-2.5 py-2.5 text-center">
                 <div id="ovTeus" class="text-lg font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-xl">-</div>
@@ -130,20 +130,24 @@
                 <div id="ovRkapNote" class="mt-0.5 text-[9.5px] font-medium text-[#4a6b69]"></div>
               </div>
             </div>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
-              <div class="sm:col-span-5">
-                <div class="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren Throughput (TEUs &amp; Box)</div>
-                <div class="relative h-60"><canvas id="chartOvThroughput"></canvas></div>
+            <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="flex min-h-[15rem] flex-col rounded-lg border border-[#e3ecea] bg-gradient-to-b from-[#f6faf9] to-white p-2.5">
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren Throughput</span>
+                  <span class="flex items-center gap-2.5 text-[9.5px] font-semibold text-slate-500">
+                    <span class="flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-[#2d5a57]"></span>TEUs</span>
+                    <span class="flex items-center gap-1"><span class="h-0.5 w-3.5 rounded bg-[#d89428]"></span>Box</span>
+                  </span>
+                </div>
+                <div class="relative flex-1"><canvas id="chartOvThroughput" aria-label="Tren throughput TEUs dan Box per bulan" role="img"></canvas></div>
               </div>
-              <div class="sm:col-span-7">
-                <div class="mb-1 flex items-baseline justify-between gap-2">
-                  <span class="text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Pangsa Top Shipping Line</span>
-                  <span class="text-[9.5px] text-slate-400">TEUs</span>
+              <div class="flex min-h-[15rem] flex-col rounded-lg border border-[#e3ecea] bg-gradient-to-b from-[#f6faf9] to-white p-2.5">
+                <div class="mb-1 flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Pangsa Shipping Line</span>
+                  <span class="text-[9.5px] font-semibold text-slate-400">TEUs · Top 4</span>
                 </div>
-                <div class="flex h-60 items-center gap-2">
-                  <div class="relative h-full w-[40%] shrink-0"><canvas id="chartOvDonut"></canvas></div>
-                  <ul id="donutLegend" class="min-w-0 flex-1 space-y-0.5"></ul>
-                </div>
+                <div class="relative mx-auto h-36 w-full max-w-[190px]"><canvas id="chartOvDonut" aria-label="Pangsa TEUs per shipping line" role="img"></canvas></div>
+                <ul id="donutLegend" class="mt-2 space-y-0.5"></ul>
               </div>
             </div>
           </div>
