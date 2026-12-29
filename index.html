@@ -6,8 +6,8 @@
   <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
   <title>Manajemen Operasi TP1 — 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-DKhOx1Bh.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-B-gU5OlJ.css">
+  <script type="module" crossorigin src="./index-DT51pKMu.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-ouktp04J.css">
 </head>
 <body class="bg-[#eef2f1] text-slate-800 antialiased">
   <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
@@ -487,60 +487,60 @@
     <!-- TAB 4: EVALUASI SHIPPING LINE & YARD -->
     <section id="tab-lines" class="hidden space-y-4">
       <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
-        <!-- Papan kinerja (leaderboard) -->
+        <!-- Papan produksi shipping line -->
         <div class="flex flex-col overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm xl:col-span-3">
           <div class="flex items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
-            <span class="text-xs font-bold uppercase tracking-wider">Papan Kinerja Shipping Line</span>
+            <span class="text-xs font-bold uppercase tracking-wider">Produksi Shipping Line</span>
             <span id="lbPeriodBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
           </div>
           <div class="flex-1 p-3.5">
-            <div class="grid grid-cols-[18px_minmax(0,1fr)_40px_112px_86px_50px_78px] items-center gap-x-2 border-b border-[#e3ecea] px-1.5 pb-1.5 text-[9.5px] font-bold uppercase tracking-wide text-[#5b7b78]">
-              <span>#</span><span>Shipping Line</span><span class="text-right">Kapal</span><span class="text-right">TEUs · Pangsa</span>
-              <span class="text-right">BSH BT</span><span class="text-right">Lolos</span><span class="text-center">Tren BSH</span>
+            <div class="grid grid-cols-[18px_minmax(0,1fr)_62px_118px_84px_78px] items-center gap-x-2 border-b border-[#e3ecea] px-1.5 pb-1.5 text-[9.5px] font-bold uppercase tracking-wide text-[#5b7b78]">
+              <span>#</span><span>Shipping Line</span><span class="text-right">Kapal Sandar</span><span class="text-right">TEUs · Pangsa</span>
+              <span class="text-right">Box</span><span class="text-center">Tren TEUs</span>
             </div>
             <div id="lbRows" class="divide-y divide-slate-100"></div>
             <p id="lbNote" class="mt-2 text-[10px] text-slate-400"></p>
           </div>
         </div>
-        <!-- Pergerakan (naik / turun) -->
+        <!-- Pergerakan naik / turun -->
         <div class="flex flex-col overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm xl:col-span-2">
           <div class="flex items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
             <span class="text-xs font-bold uppercase tracking-wider">Pergerakan Shipping Line</span>
             <span id="mvCompareBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
           </div>
           <div class="flex flex-1 flex-col gap-3 p-3.5">
+            <p id="mvTotals" class="text-[11px] text-slate-600"></p>
             <div id="mvHighlights" class="grid grid-cols-3 gap-2"></div>
             <div class="flex flex-1 flex-col rounded-lg border border-[#e3ecea] bg-gradient-to-b from-[#f6faf9] to-white p-2.5">
               <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                 <span id="mvChartTitle" class="text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Perubahan</span>
                 <div id="mvChips" class="flex gap-1"></div>
               </div>
-              <div class="relative min-h-[15rem] flex-1"><canvas id="chartLineMoves" role="img" aria-label="Perubahan kinerja shipping line dibanding bulan sebelumnya"></canvas></div>
+              <div class="relative min-h-[15rem] flex-1"><canvas id="chartLineMoves" role="img" aria-label="Perubahan produksi shipping line dibanding bulan sebelumnya"></canvas></div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Matriks produksi bulanan -->
       <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
-        <div class="bg-[#4a6b69] px-4 py-2 text-white">
-          <span class="text-xs font-bold uppercase tracking-wider">Rekapitulasi Kinerja per Shipping Line</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+          <span class="text-xs font-bold uppercase tracking-wider">Produksi Bulanan per Shipping Line</span>
+          <div class="flex items-center gap-2">
+            <span class="hidden text-[10px] text-teal-50/80 sm:inline">Tampilkan:</span>
+            <div id="lmChips" class="flex gap-1"></div>
+          </div>
         </div>
-        <div class="p-3.5 overflow-x-auto">
-          <table class="w-full border-collapse text-left text-xs tabular-nums">
-            <thead>
-              <tr class="border-b border-[#cfdcd9] bg-[#dce7e5] text-[10.5px] font-bold uppercase tracking-wider text-[#2d5a57]">
-                <th class="px-3 py-2.5">Shipping Line</th>
-                <th class="px-3 py-2.5 text-right">Jml Kapal</th>
-                <th class="px-3 py-2.5 text-right">Total Box</th>
-                <th class="px-3 py-2.5 text-right">Pangsa %</th>
-                <th class="px-3 py-2.5 text-right">Total TEUs</th>
-                <th class="px-3 py-2.5 text-right">Avg BT (Jam)</th>
-                <th class="px-3 py-2.5 text-right">Avg ET/BT</th>
-                <th class="px-3 py-2.5 text-right">Avg BCH ET</th>
-                <th class="px-3 py-2.5 text-right">Avg BSH BT</th>
-              </tr>
-            </thead>
-            <tbody id="lineSummaryBody" class="divide-y divide-slate-100"></tbody>
+        <div class="px-3.5 pt-2.5 text-[10.5px] text-slate-500">
+          <span class="mr-3"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-100 align-middle"></span> naik dari bulan sebelumnya</span>
+          <span class="mr-3"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-rose-100 align-middle"></span> turun</span>
+          <span class="mr-3"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-sky-50 align-middle ring-1 ring-sky-200"></span> kembali / baru sandar</span>
+          <span>Warna tebal = perubahan ≥ 20%. <strong>Klik baris</strong> untuk detail POL &amp; POD.</span>
+        </div>
+        <div class="max-h-[540px] overflow-auto p-3.5">
+          <table class="w-full border-collapse text-[11px]">
+            <thead id="lmHead" class="sticky top-0 z-20 bg-[#dce7e5] text-[10px] font-bold uppercase tracking-wide text-[#2d5a57]"></thead>
+            <tbody id="lmBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -573,6 +573,45 @@
       </div>
       <div id="rekapScroll" class="flex-1 overflow-y-auto p-3 sm:p-4">
         <div id="rekapBody" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Detail shipping line: POL & POD -->
+  <div id="lineDetailModal" role="dialog" aria-modal="true" aria-labelledby="ldTitle" class="modal fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-slate-900/50 p-2 backdrop-blur-sm sm:p-6">
+    <div class="w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#4a6b69] px-4 py-3 text-white">
+        <div class="min-w-0">
+          <h3 id="ldTitle" class="truncate text-sm font-extrabold uppercase tracking-wide">-</h3>
+          <p id="ldSub" class="truncate text-[11px] text-teal-50/80">-</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="ldMonth" class="text-[11px] text-teal-50/90">Bulan</label>
+          <select id="ldMonth" class="rounded-lg border-0 bg-white/95 px-2 py-1.5 text-xs font-semibold text-slate-800"></select>
+          <button type="button" data-close="lineDetailModal" aria-label="Tutup" class="rounded-lg p-1.5 hover:bg-white/15"><i data-lucide="x" class="h-4 w-4"></i></button>
+        </div>
+      </div>
+      <div class="space-y-4 p-4">
+        <div id="ldKpis" class="grid grid-cols-2 gap-2 sm:grid-cols-5"></div>
+        <div class="rounded-lg border border-[#e3ecea] p-2.5">
+          <div class="mb-1 flex items-center justify-between">
+            <span class="text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Produksi per bulan</span>
+            <span class="text-[10px] text-slate-400">Klik batang untuk pindah bulan</span>
+          </div>
+          <div class="relative h-44"><canvas id="chartLineDetail"></canvas></div>
+        </div>
+        <p id="ldCompareNote" class="text-[11px] font-semibold text-slate-500"></p>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="overflow-hidden rounded-lg border border-[#e3ecea]">
+            <div class="bg-[#eef4f3] px-3 py-2 text-[11px] font-bold text-[#2d5a57]">POL — asal muatan bongkar <span class="font-normal text-slate-500">(TEUs bongkar)</span></div>
+            <div id="ldPol" class="max-h-72 overflow-auto"></div>
+          </div>
+          <div class="overflow-hidden rounded-lg border border-[#e3ecea]">
+            <div class="bg-[#eef4f3] px-3 py-2 text-[11px] font-bold text-[#2d5a57]">POD — tujuan muatan muat <span class="font-normal text-slate-500">(TEUs muat)</span></div>
+            <div id="ldPod" class="max-h-72 overflow-auto"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
