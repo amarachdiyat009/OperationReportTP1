@@ -6,8 +6,8 @@
   <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
   <title>Manajemen Operasi TP1 — 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-DT51pKMu.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-ouktp04J.css">
+  <script type="module" crossorigin src="./index-Y6F-reU_.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-pAfMZpzc.css">
 </head>
 <body class="bg-[#eef2f1] text-slate-800 antialiased">
   <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
@@ -83,6 +83,9 @@
         </button>
         <button type="button" data-tab="lines" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 sm:text-sm">
           <span class="inline-flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i> Shipping Line</span>
+        </button>
+        <button type="button" data-tab="produksi" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 sm:text-sm">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="banknote" class="h-3.5 w-3.5"></i> Produksi Alat</span>
         </button>
       </nav>
 
@@ -545,6 +548,104 @@
         </div>
       </div>
     </section>
+    <section id="tab-produksi" class="hidden space-y-4">
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#cfdcd9] bg-white px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#185FA5]/10 text-[#185FA5]"><i data-lucide="container" class="h-4.5 w-4.5"></i></div>
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Produksi &amp; Pendapatan Alat — Terminal 009</h2>
+            <p id="prSubtitle" class="text-[11px] text-slate-500">Sumber: output TONUS (Equipment Working Summary)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5 rounded-lg border border-[#cfdcd9] bg-[#f4f8f7] px-2.5 py-1.5">
+            <i data-lucide="calendar" class="h-3.5 w-3.5 text-[#2d5a57]"></i>
+            <label for="prMonth" class="sr-only">Bulan produksi</label>
+            <select id="prMonth" class="cursor-pointer bg-transparent font-semibold text-slate-800 focus:outline-none"></select>
+          </div>
+          <label for="prUpload" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1e3533] px-3 py-1.5 font-semibold text-white shadow-sm hover:bg-[#162826]">
+            <i data-lucide="file-up" class="h-3.5 w-3.5"></i> Upload TONUS
+            <input id="prUpload" type="file" accept=".xlsx,.xls,.xlsm,.csv" class="hidden" />
+          </label>
+          <button id="prBtnTariff" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"><i data-lucide="receipt" class="h-3.5 w-3.5"></i> Tarif (Master)</button>
+          <button id="prBtnExcel" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"><i data-lucide="file-spreadsheet" class="h-3.5 w-3.5"></i> Excel</button>
+          <button id="prBtnDelete" type="button" title="Hapus data TONUS bulan ini" aria-label="Hapus data TONUS bulan ini" class="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+        </div>
+      </div>
+
+      <div id="prEmpty" class="hidden rounded-xl border border-dashed border-[#cfdcd9] bg-white px-6 py-12 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#185FA5]/10 text-[#185FA5]"><i data-lucide="file-up" class="h-5 w-5"></i></div>
+        <p class="mt-3 text-sm font-bold text-slate-800">Belum ada data produksi alat</p>
+        <p class="mx-auto mt-1 max-w-md text-xs text-slate-500">Klik <strong>Upload TONUS</strong> lalu pilih file <em>Equipment Working Summary</em> per bulan. STS dihitung dari Discharging + Loading (tarif Stevedoring), RTG dari Gate In + Gate Out (tarif LOLO).</p>
+      </div>
+
+      <div id="prContent" class="space-y-4">
+        <!-- KPI -->
+        <div id="prKpis" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+
+        <!-- Panel grafik pendapatan per alat -->
+        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#185FA5] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Pendapatan per Alat · Terminal 009</span>
+            <span id="prPanelBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">-</span>
+          </div>
+          <div class="grid grid-cols-1 gap-5 p-4 lg:grid-cols-2">
+            <div>
+              <p class="text-[11px] font-bold text-[#0F6E56]">STS · Stevedoring <span id="prRankStsTotal" class="font-normal text-slate-500"></span></p>
+              <div class="relative h-32"><canvas id="prChartRankSts" role="img" aria-label="Peringkat pendapatan alat STS"></canvas></div>
+              <p class="mt-3 text-[11px] font-bold text-[#854F0B]">RTG · LOLO <span id="prRankRtgTotal" class="font-normal text-slate-500"></span></p>
+              <div class="relative h-48"><canvas id="prChartRankRtg" role="img" aria-label="Peringkat pendapatan alat RTG"></canvas></div>
+              <p class="mt-1 text-[10px] text-slate-400">Label: pendapatan (Rp juta) · pangsa dalam kelompoknya. <strong>Klik batang</strong> untuk detail operator.</p>
+            </div>
+            <div>
+              <p class="text-[11px] font-bold text-slate-700">Komposisi pendapatan per jenis box</p>
+              <div class="mt-1 flex flex-wrap gap-3 text-[10.5px] text-slate-500">
+                <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#0C447C] align-middle"></span>20 full</span>
+                <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#85B7EB] align-middle"></span>20 mty</span>
+                <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#0F6E56] align-middle"></span>40 full</span>
+                <span><span class="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#9FE1CB] align-middle"></span>40 mty</span>
+              </div>
+              <div class="relative mt-1 h-[19rem]"><canvas id="prChartMix" role="img" aria-label="Komposisi pendapatan per jenis box per alat"></canvas></div>
+            </div>
+          </div>
+          <div id="prHighlights" class="grid grid-cols-2 gap-3 border-t border-slate-100 px-4 py-3 text-xs sm:grid-cols-4"></div>
+        </div>
+
+        <!-- Tren bulanan -->
+        <div class="rounded-xl border border-[#cfdcd9] bg-white p-4 shadow-sm">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren pendapatan bulanan per alat (Rp juta)</span>
+            <span class="text-[10px] text-slate-400">Kiri = STS, kanan = RTG · klik batang untuk pindah bulan</span>
+          </div>
+          <div class="relative h-60"><canvas id="prChartTrend" role="img" aria-label="Tren pendapatan bulanan per alat"></canvas></div>
+        </div>
+
+        <!-- Tabel produksi & pendapatan -->
+        <div class="rounded-xl border border-[#cfdcd9] bg-white p-4 shadow-sm">
+          <div id="prTables" class="space-y-4"></div>
+          <p id="prNote" class="mt-3 text-[10.5px] text-slate-500"></p>
+        </div>
+
+        <!-- Peringkat operator -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="rounded-xl border border-[#cfdcd9] bg-white p-4 shadow-sm">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-800">Peringkat operator STS</span>
+              <span id="prOpStsBadge" class="rounded-md bg-[#E1F5EE] px-2 py-0.5 text-[10.5px] font-semibold text-[#085041]">-</span>
+            </div>
+            <div id="prOpSts"></div>
+          </div>
+          <div class="rounded-xl border border-[#cfdcd9] bg-white p-4 shadow-sm">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-800">Peringkat operator RTG</span>
+              <span id="prOpRtgBadge" class="rounded-md bg-[#FAEEDA] px-2 py-0.5 text-[10.5px] font-semibold text-[#633806]">-</span>
+            </div>
+            <div id="prOpRtg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Modal Data Master (KPI Target + Singkatan POL/POD) -->
@@ -625,7 +726,7 @@
           </div>
           <div>
             <h3 id="masterTargetTitle" class="text-sm font-bold text-slate-900">Data Master Operasional</h3>
-            <p class="text-[11px] text-slate-500">Kelola standar Target KPI SLA dan kamus singkatan kode pelabuhan (POL / POD).</p>
+            <p class="text-[11px] text-slate-500">Kelola Target KPI SLA, kamus pelabuhan (POL / POD), terminal, dan tarif alat.</p>
           </div>
         </div>
         <button id="btnCloseMasterModal" type="button" aria-label="Tutup" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
@@ -638,6 +739,7 @@
         <button type="button" data-mtab="kpi" class="mtab-btn rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-700">Target KPI SLA</button>
         <button type="button" data-mtab="ports" class="mtab-btn rounded-lg px-3 py-1.5 font-semibold text-slate-500 hover:bg-slate-100">Master Pelabuhan (POL / POD)</button>
         <button type="button" data-mtab="terminals" class="mtab-btn rounded-lg px-3 py-1.5 font-semibold text-slate-500 hover:bg-slate-100">Master Terminal / Zona</button>
+        <button type="button" data-mtab="tariffs" class="mtab-btn rounded-lg px-3 py-1.5 font-semibold text-slate-500 hover:bg-slate-100">Tarif Alat (Stevedoring / LOLO)</button>
       </div>
 
       <!-- Tab KPI -->
@@ -717,9 +819,45 @@
         </div>
       </div>
 
+      <!-- Tab Tarif Alat -->
+      <div id="masterTariffsPane" class="mt-4 hidden space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[11px] text-slate-500">Tarif per box (Rp). STS memakai <strong>Stevedoring</strong>, RTG memakai <strong>LOLO</strong>. Tahun tanpa tarif sendiri otomatis memakai tarif tahun sebelumnya.</p>
+          <div class="flex items-center gap-1.5">
+            <label for="tariffYear" class="font-semibold text-slate-600">Tahun</label>
+            <select id="tariffYear" class="rounded-lg border border-slate-300 px-2 py-1.5 font-semibold"></select>
+          </div>
+        </div>
+        <p id="tariffInheritNote" class="hidden rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-800"></p>
+        <form id="tariffForm" class="space-y-3">
+          <div id="tariffGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btnTariffReset" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-600 hover:bg-slate-50">Hapus tarif tahun ini</button>
+            <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800">Simpan Tarif</button>
+          </div>
+        </form>
+      </div>
+
       <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
         <span>Sumber data: <strong id="dataSourceLabel" class="text-slate-700">-</strong></span>
         <button type="button" id="btnResetUploads" class="rounded-lg border border-rose-200 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50">Hapus Data Unggahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal detail alat (operator) -->
+  <div id="prEqModal" role="dialog" aria-modal="true" aria-labelledby="prEqTitle" class="modal fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-slate-900/50 p-2 backdrop-blur-sm sm:p-6">
+    <div class="w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between gap-3 bg-[#185FA5] px-4 py-3 text-white">
+        <div class="min-w-0">
+          <h3 id="prEqTitle" class="truncate text-sm font-extrabold uppercase tracking-wide">-</h3>
+          <p id="prEqSub" class="truncate text-[11px] text-blue-50/85">-</p>
+        </div>
+        <button type="button" data-close="prEqModal" aria-label="Tutup" class="rounded-lg p-1.5 hover:bg-white/15"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="space-y-4 p-4">
+        <div id="prEqKpis" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        <div id="prEqBody" class="overflow-x-auto"></div>
       </div>
     </div>
   </div>
