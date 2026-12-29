@@ -6,8 +6,8 @@
   <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
   <title>Manajemen Operasi TP1 — 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-CtghnwNa.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-DoybyDkC.css">
+  <script type="module" crossorigin src="./index-DKhOx1Bh.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-B-gU5OlJ.css">
 </head>
 <body class="bg-[#eef2f1] text-slate-800 antialiased">
   <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
@@ -82,7 +82,7 @@
           <span class="inline-flex items-center gap-1.5"><i data-lucide="ship" class="h-3.5 w-3.5"></i> <span>List Kapal (<span id="tabVesselCount">-</span>)</span></span>
         </button>
         <button type="button" data-tab="lines" class="tab-btn whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-800 sm:text-sm">
-          <span class="inline-flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i> Shipping Line & Yard</span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i> Shipping Line</span>
         </button>
       </nav>
 
@@ -486,27 +486,36 @@
 
     <!-- TAB 4: EVALUASI SHIPPING LINE & YARD -->
     <section id="tab-lines" class="hidden space-y-4">
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
-          <div class="bg-[#4a6b69] px-4 py-2 text-white">
-            <span class="text-xs font-bold uppercase tracking-wider">Perbandingan Kinerja per Shipping Line</span>
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
+        <!-- Papan kinerja (leaderboard) -->
+        <div class="flex flex-col overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm xl:col-span-3">
+          <div class="flex items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Papan Kinerja Shipping Line</span>
+            <span id="lbPeriodBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
           </div>
-          <div class="p-4">
-            <p class="text-[11px] text-slate-500">Rata-rata BSH BT dan BCH ET berdasarkan operator pelayaran</p>
-            <div class="relative mt-2 h-64">
-              <canvas id="chartLines"></canvas>
+          <div class="flex-1 p-3.5">
+            <div class="grid grid-cols-[18px_minmax(0,1fr)_40px_112px_86px_50px_78px] items-center gap-x-2 border-b border-[#e3ecea] px-1.5 pb-1.5 text-[9.5px] font-bold uppercase tracking-wide text-[#5b7b78]">
+              <span>#</span><span>Shipping Line</span><span class="text-right">Kapal</span><span class="text-right">TEUs · Pangsa</span>
+              <span class="text-right">BSH BT</span><span class="text-right">Lolos</span><span class="text-center">Tren BSH</span>
             </div>
+            <div id="lbRows" class="divide-y divide-slate-100"></div>
+            <p id="lbNote" class="mt-2 text-[10px] text-slate-400"></p>
           </div>
         </div>
-        <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
-          <div class="bg-[#4a6b69] px-4 py-2 text-white">
-            <span class="text-xs font-bold uppercase tracking-wider">Tren Harian YOR (Yard Occupancy Ratio)</span>
+        <!-- Pergerakan (naik / turun) -->
+        <div class="flex flex-col overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm xl:col-span-2">
+          <div class="flex items-center justify-between gap-2 bg-[#4a6b69] px-4 py-2 text-white">
+            <span class="text-xs font-bold uppercase tracking-wider">Pergerakan Shipping Line</span>
+            <span id="mvCompareBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-teal-50">-</span>
           </div>
-          <div class="p-4">
-            <p class="text-[11px] text-slate-500">Batas Aman Operasional YOR 65%</p>
-            <div class="relative mt-2 h-64">
-              <canvas id="chartYor"></canvas>
-              <div id="chartYorEmpty" class="absolute inset-0 hidden items-center justify-center rounded-lg bg-slate-50 text-center text-xs text-slate-400">Data YOR harian belum tersedia untuk periode ini.</div>
+          <div class="flex flex-1 flex-col gap-3 p-3.5">
+            <div id="mvHighlights" class="grid grid-cols-3 gap-2"></div>
+            <div class="flex flex-1 flex-col rounded-lg border border-[#e3ecea] bg-gradient-to-b from-[#f6faf9] to-white p-2.5">
+              <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <span id="mvChartTitle" class="text-[10.5px] font-bold uppercase tracking-wide text-[#3e5c5a]">Perubahan</span>
+                <div id="mvChips" class="flex gap-1"></div>
+              </div>
+              <div class="relative min-h-[15rem] flex-1"><canvas id="chartLineMoves" role="img" aria-label="Perubahan kinerja shipping line dibanding bulan sebelumnya"></canvas></div>
             </div>
           </div>
         </div>
