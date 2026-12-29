@@ -6,8 +6,8 @@
   <meta name="description" content="Dashboard Manajemen Operasi TP1 — PT IPC Terminal Petikemas" />
   <title>Manajemen Operasi TP1 — 2026</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233e5c5a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='14' font-weight='700' fill='white' text-anchor='middle'%3ETP1%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./index-CjsNTnAd.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-DKI5PjfV.css">
+  <script type="module" crossorigin src="./index-Ddv_J6L0.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-Cd_KWQsW.css">
 </head>
 <body class="bg-[#eef2f1] text-slate-800 antialiased">
   <div id="appLoading" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#eef2f1]">
@@ -584,13 +584,13 @@
         <!-- KPI -->
         <div id="prKpis" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
 
-        <!-- Panel grafik pendapatan per alat -->
+        <!-- Panel pendapatan per alat -->
         <div class="overflow-hidden rounded-xl border border-[#cfdcd9] bg-white shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#185FA5] px-4 py-2 text-white">
-            <span class="text-xs font-bold uppercase tracking-wider">Pendapatan per Alat · Terminal 009</span>
-            <span id="prPanelBadge" class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">-</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#0C447C] to-[#185FA5] px-4 py-2.5 text-white">
+            <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider"><i data-lucide="gauge" class="h-4 w-4"></i> Pendapatan per Alat · Terminal 009</span>
+            <span id="prPanelBadge" class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold">-</span>
           </div>
-          <div class="space-y-4 p-4">
+          <div class="space-y-3 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="text-[11px] text-slate-500">Kartu per alat: pendapatan, pangsa dalam kelompoknya, naik/turun vs bulan lalu &amp; komposisi jenis box. <strong>Klik kartu</strong> untuk detail operator.</p>
               <div class="flex flex-wrap gap-3 text-[10.5px] text-slate-500">
@@ -601,12 +601,12 @@
               </div>
             </div>
             <div>
-              <div class="mb-2 flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#0F6E56]"></span><span class="text-xs font-bold text-[#0F6E56]">STS · Stevedoring</span><span id="prRankStsTotal" class="text-[11px] text-slate-500"></span></div>
-              <div id="prCardsSts" class="grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+              <div class="mb-1.5 flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#0F6E56]"></span><span class="text-xs font-bold text-[#0F6E56]">STS · Stevedoring</span><span id="prRankStsTotal" class="text-[11px] text-slate-500"></span></div>
+              <div id="prCardsSts" class="grid grid-cols-1 gap-2 sm:grid-cols-3"></div>
             </div>
             <div>
-              <div class="mb-2 flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#BA7517]"></span><span class="text-xs font-bold text-[#854F0B]">RTG · LOLO</span><span id="prRankRtgTotal" class="text-[11px] text-slate-500"></span></div>
-              <div id="prCardsRtg" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"></div>
+              <div class="mb-1.5 flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#BA7517]"></span><span class="text-xs font-bold text-[#854F0B]">RTG · LOLO</span><span id="prRankRtgTotal" class="text-[11px] text-slate-500"></span></div>
+              <div id="prCardsRtg" class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-5"></div>
             </div>
           </div>
           <div class="grid grid-cols-1 border-t border-slate-100 lg:grid-cols-5">
@@ -625,19 +625,7 @@
               <div class="relative mt-1 h-56"><canvas id="prChartScatter" role="img" aria-label="Produksi box dibanding pendapatan per alat"></canvas></div>
             </div>
           </div>
-          <div id="prHighlights" class="grid grid-cols-2 gap-3 border-t border-slate-100 px-4 py-3 text-xs sm:grid-cols-4"></div>
-        </div>
-
-        <!-- Tren bulanan -->
-        <div class="rounded-xl border border-[#cfdcd9] bg-white p-4 shadow-sm">
-          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wide text-[#3e5c5a]">Tren pendapatan bulanan per alat (Rp juta)</span>
-            <span id="prTrendNote" class="text-[10px] text-slate-400">Batang kiri = STS, kanan = RTG · garis = total · klik bulan untuk pindah</span>
-          </div>
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-4">
-            <div class="relative h-64 lg:col-span-3"><canvas id="prChartTrend" role="img" aria-label="Tren pendapatan bulanan per alat"></canvas></div>
-            <div id="prTrendStats" class="grid grid-cols-2 gap-2 lg:grid-cols-1"></div>
-          </div>
+          <div id="prHighlights" class="grid grid-cols-1 gap-2 border-t border-slate-100 bg-[#f8fafc] px-4 py-3 text-xs sm:grid-cols-2 lg:grid-cols-4"></div>
         </div>
 
         <!-- Tabel produksi & pendapatan -->
